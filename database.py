@@ -39,5 +39,16 @@ def criar_tabelas():
         )
     """)
 
+    # Tabela de participantes aguardando conexão
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS fila_espera (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            participante_id TEXT NOT NULL UNIQUE,
+            perfil TEXT NOT NULL,
+            criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    
+
     conexao.commit()
     conexao.close()
