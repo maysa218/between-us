@@ -1,4 +1,4 @@
-
+from database import criar_tabelas
 from flask import Flask, render_template, request, session
 import uuid
 
@@ -50,5 +50,7 @@ def iniciar():
 
 
 # Execução do servidor
+
 if __name__ == "__main__":
+    criar_tabelas()
     app.run(debug=True)
