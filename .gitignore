@@ -1,0 +1,17 @@
+# Ambiente virtual
+.venv/
+
+# Arquivos Python
+__pycache__/
+*.pyc
+
+# Banco de dados temporário
+*.db
+*.sqlite3
+
+# Variáveis e configurações privadas
+.env
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
