@@ -385,3 +385,122 @@ body {
         padding: 30px 20px;
     }
 }
+
+/* =================================
+   10. PÁGINA DE ESCOLHA DE PERFIL
+================================= */
+
+.perfil-container {
+    min-height: calc(100vh - 150px);
+    padding: 75px 10%;
+    background-color: var(--amarelo-baunilha);
+}
+
+.perfil-introducao {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 45px;
+}
+
+.perfil-introducao h1 {
+    font-size: clamp(32px, 4vw, 46px);
+    line-height: 1.2;
+    margin-bottom: 18px;
+}
+
+.perfil-introducao h1 span {
+    color: var(--dourado);
+}
+
+.perfil-introducao p {
+    color: #82745C;
+}
+
+.perfil-opcoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+    max-width: 900px;
+    margin: auto;
+}
+
+.perfil-card {
+    background-color: var(--branco);
+    border: 1px solid #F2E6C7;
+    border-radius: 26px;
+    padding: 38px 32px;
+    text-align: center;
+    box-shadow: 0 12px 35px #D9B45D18;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.perfil-card-destaque {
+    background-color: var(--amarelo-creme);
+}
+
+.perfil-icone {
+    width: 76px;
+    height: 76px;
+    display: grid;
+    place-items: center;
+    border-radius: 24px;
+    background-color: var(--amarelo-manteiga);
+    color: #A78337;
+    font-size: 40px;
+    margin-bottom: 20px;
+}
+
+.perfil-card h2 {
+    margin-bottom: 14px;
+    color: var(--marrom);
+}
+
+.perfil-card p {
+    color: #82745C;
+    font-size: 15px;
+    margin-bottom: 26px;
+    max-width: 330px;
+}
+
+.botao-perfil {
+    border: none;
+    border-radius: 30px;
+    padding: 14px 24px;
+    background-color: var(--amarelo-pastel);
+    color: var(--marrom);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.botao-perfil:hover {
+    background-color: var(--amarelo-mel);
+    transform: translateY(-2px);
+}
+
+.perfil-privacidade {
+    text-align: center;
+    margin: 35px auto 0;
+    color: #82745C;
+    font-size: 13px;
+}
+
+.perfil-privacidade span {
+    color: var(--dourado);
+}
+
+/* RESPONSIVIDADE DA PÁGINA DE PERFIL */
+
+@media (max-width: 700px) {
+    .perfil-opcoes {
+        grid-template-columns: 1fr;
+    }
+
+    .perfil-container {
+        padding: 55px 7%;
+    }
+
+}

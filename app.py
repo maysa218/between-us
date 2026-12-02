@@ -10,6 +10,11 @@ app = Flask(__name__)
 def inicio():
     return render_template("index.html")
 
+ # Página de escolha de perfil
+@app.route("/perfil")
+def perfil():
+    return render_template("perfil.html")
+
 
 # Execução do servidor
 if __name__ == "__main__":

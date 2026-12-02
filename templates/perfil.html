@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Escolha seu perfil | Entre Nós</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="cabecalho">
+        <a href="/" class="logo">Entre <span>Nós.</span></a>
+
+        <a href="/" class="botao-cabecalho">Voltar ao início</a>
+    </header>
+
+    <main class="perfil-container">
+
+        <section class="perfil-introducao">
+
+            <span class="etiqueta">SEU ESPAÇO DE ACOLHIMENTO</span>
+
+            <h1>
+                Como você gostaria de
+                <span>participar?</span>
+            </h1>
+
+            <p>
+                Não importa como você chegou até aqui.
+                Existe espaço para você.
+            </p>
+
+        </section>
+
+        <section class="perfil-opcoes">
+
+            <article class="perfil-card">
+
+                <div class="perfil-icone">♡</div>
+
+                <h2>Quero conversar</h2>
+
+                <p>
+                    Às vezes, compartilhar o que sentimos
+                    pode ajudar. Encontre um colega disposto
+                    a oferecer uma escuta respeitosa.
+                </p>
+
+                <form action="/iniciar" method="POST">
+                    <input type="hidden" name="perfil" value="estudante">
+
+                    <button type="submit" class="botao-perfil">
+                        Buscar acolhimento →
+                    </button>
+                </form>
+
+            </article>
+
+
+            <article class="perfil-card perfil-card-destaque">
+
+                <div class="perfil-icone">☀</div>
+
+                <h2>Quero acolher</h2>
+
+                <p>
+                    Sua escuta pode fazer diferença.
+                    Esteja disponível para conversar
+                    com outro estudante com empatia e respeito.
+                </p>
+
+                <form action="/iniciar" method="POST">
+                    <input type="hidden" name="perfil" value="ouvinte">
+
+                    <button type="submit" class="botao-perfil">
+                        Oferecer acolhimento →
+                    </button>
+                </form>
+
+            </article>
+
+        </section>
+
+        <div class="perfil-privacidade">
+            <span>✦</span>
+            Não solicitamos seu nome, e-mail ou matrícula.
+            Sua participação utiliza um identificador temporário.
+        </div>
+
+    </main>
+
+    <footer class="rodape">
+        <a href="/" class="logo">Entre <span>Nós.</span></a>
+        <p>Um espaço para ser ouvido. 💛</p>
+    </footer>
+
+</body>
+</html>
