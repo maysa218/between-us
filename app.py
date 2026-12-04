@@ -3,7 +3,9 @@ import uuid
 import sqlite3
 
 from flask import Flask, render_template, request, session, redirect, url_for
+
 from database import criar_tabelas, conectar
+from moderacao import analisar_mensagem, ORIENTACAO_APOIO
 
 
 # ==========================================
@@ -25,7 +27,25 @@ def inicio():
 
 
 # ==========================================
-# 3. ESCOLHA DE PERFIL
+# 3. PÁGINA SOBRE O PROJETO
+# ==========================================
+
+@app.route("/sobre")
+def sobre():
+    return render_template("sobre.html")
+
+
+# ==========================================
+# 4. PÁGINA COMO FUNCIONA
+# ==========================================
+
+@app.route("/como-funciona")
+def como_funciona():
+    return render_template("como_funciona.html")
+
+
+# ==========================================
+# 5. ESCOLHA DE PERFIL
 # ==========================================
 
 @app.route("/perfil")
@@ -34,7 +54,7 @@ def perfil():
 
 
 # ==========================================
-# 4. SISTEMA DE CONEXÃO
+# 6. INICIAR PAREAMENTO
 # ==========================================
 
 @app.route("/iniciar", methods=["POST"])
@@ -54,10 +74,8 @@ def iniciar():
     conexao = conectar()
 
     try:
-        # Inicia uma transação para evitar pareamentos duplicados
         conexao.execute("BEGIN IMMEDIATE")
 
-        # Procura alguém com o perfil complementar
         perfil_procurado = (
             "ouvinte" if perfil_escolhido == "estudante"
             else "estudante"
@@ -75,7 +93,6 @@ def iniciar():
 
             outro_id = participante["participante_id"]
 
-            # Organiza os identificadores por perfil
             if perfil_escolhido == "estudante":
                 estudante_id = identificador
                 ouvinte_id = outro_id
@@ -83,7 +100,6 @@ def iniciar():
                 estudante_id = outro_id
                 ouvinte_id = identificador
 
-            # Cria a conversa
             cursor = conexao.execute("""
                 INSERT INTO conversas
                 (estudante_id, ouvinte_id, ativa)
@@ -92,7 +108,6 @@ def iniciar():
 
             conversa_id = cursor.lastrowid
 
-            # Retira o participante da fila
             conexao.execute("""
                 DELETE FROM fila_espera
                 WHERE participante_id = ?
@@ -103,7 +118,6 @@ def iniciar():
 
         else:
 
-            # Não encontrou ninguém: entra na fila
             conexao.execute("""
                 INSERT INTO fila_espera
                 (participante_id, perfil)
@@ -125,7 +139,77 @@ def iniciar():
 
 
 # ==========================================
-# 5. PÁGINA DO ENCONTRO DE ESCUTA
+# 7. ENVIAR MENSAGEM
+# ==========================================
+
+@app.route("/enviar", methods=["POST"])
+def enviar():
+
+    identificador = session.get("identificador")
+    conversa_id = session.get("conversa_id")
+
+    if not identificador or not conversa_id:
+        return redirect(url_for("perfil"))
+
+    conteudo = request.form.get("mensagem", "").strip()
+
+    # Analisa a mensagem antes de salvar
+    resultado = analisar_mensagem(conteudo)
+
+    # Se houver sinalização de possível sofrimento,
+    # apresenta uma orientação de apoio.
+    if resultado["alerta_crise"]:
+        session["alerta_apoio"] = True
+
+    # Bloqueia mensagens não permitidas
+    if not resultado["permitida"]:
+        session["erro_mensagem"] = resultado["mensagem"]
+        return redirect(url_for("conversa"))
+
+    conexao = conectar()
+
+    try:
+
+        # Confere se a conversa existe, está ativa
+        # e se o participante faz parte dela.
+        participante = conexao.execute("""
+            SELECT id
+            FROM conversas
+            WHERE id = ?
+            AND ativa = 1
+            AND (estudante_id = ? OR ouvinte_id = ?)
+        """, (conversa_id, identificador, identificador)).fetchone()
+
+        if not participante:
+            session["erro_mensagem"] = (
+                "Não foi possível enviar. "
+                "Esta conversa não está mais disponível."
+            )
+            return redirect(url_for("conversa"))
+
+        # Salva a mensagem aprovada
+        conexao.execute("""
+            INSERT INTO mensagens
+            (conversa_id, remetente_id, conteudo)
+            VALUES (?, ?, ?)
+        """, (conversa_id, identificador, conteudo))
+
+        conexao.commit()
+
+    except sqlite3.Error:
+        conexao.rollback()
+        session["erro_mensagem"] = (
+            "Ocorreu um erro ao enviar sua mensagem."
+        )
+
+    finally:
+        conexao.close()
+
+    return redirect(url_for("conversa"))
+
+
+# ==========================================
+# 8. PÁGINA DO ENCONTRO DE ESCUTA
 # ==========================================
 
 @app.route("/conversa")
@@ -138,49 +222,68 @@ def conversa():
 
     conexao = conectar()
 
-    # Verifica se o participante já foi conectado
-    resultado = conexao.execute("""
-        SELECT id
-        FROM conversas
-        WHERE ativa = 1
-        AND (estudante_id = ? OR ouvinte_id = ?)
-        ORDER BY id DESC
-        LIMIT 1
-    """, (identificador, identificador)).fetchone()
+    try:
 
-    if resultado:
+        resultado = conexao.execute("""
+            SELECT id
+            FROM conversas
+            WHERE ativa = 1
+            AND (estudante_id = ? OR ouvinte_id = ?)
+            ORDER BY id DESC
+            LIMIT 1
+        """, (identificador, identificador)).fetchone()
 
-        session["conversa_id"] = resultado["id"]
-        session["status_conversa"] = "conectado"
+        mensagens = []
 
-    else:
+        if resultado:
 
-        # Verifica se ainda está aguardando
-        na_fila = conexao.execute("""
-            SELECT participante_id
-            FROM fila_espera
-            WHERE participante_id = ?
-        """, (identificador,)).fetchone()
+            conversa_id = resultado["id"]
 
-        if na_fila:
-            session["status_conversa"] = "aguardando"
+            session["conversa_id"] = conversa_id
+            session["status_conversa"] = "conectado"
+
+            # Busca as mensagens da conversa
+            mensagens = conexao.execute("""
+                SELECT remetente_id, conteudo
+                FROM mensagens
+                WHERE conversa_id = ?
+                ORDER BY id ASC
+            """, (conversa_id,)).fetchall()
+
         else:
-            conexao.close()
-            session.clear()
-            return redirect(url_for("perfil"))
 
-    conexao.close()
+            na_fila = conexao.execute("""
+                SELECT participante_id
+                FROM fila_espera
+                WHERE participante_id = ?
+            """, (identificador,)).fetchone()
+
+            if na_fila:
+                session["status_conversa"] = "aguardando"
+            else:
+                session.clear()
+                return redirect(url_for("perfil"))
+
+    finally:
+        conexao.close()
+
+    erro_mensagem = session.pop("erro_mensagem", None)
+    alerta_apoio = session.pop("alerta_apoio", False)
 
     return render_template(
         "conversa.html",
         identificador=identificador,
         perfil=session.get("perfil"),
-        status_conversa=session.get("status_conversa")
+        status_conversa=session.get("status_conversa"),
+        mensagens=mensagens,
+        erro_mensagem=erro_mensagem,
+        alerta_apoio=alerta_apoio,
+        orientacao_apoio=ORIENTACAO_APOIO
     )
 
 
 # ==========================================
-# 6. EXECUÇÃO DO SERVIDOR
+# 9. EXECUÇÃO DO SERVIDOR
 # ==========================================
 
 if __name__ == "__main__":

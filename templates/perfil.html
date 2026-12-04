@@ -37,7 +37,10 @@
 
         </section>
 
+
         <section class="perfil-opcoes">
+
+            <!-- OPÇÃO 1: ESTUDANTE -->
 
             <article class="perfil-card">
 
@@ -48,19 +51,24 @@
                 <p>
                     Às vezes, compartilhar o que sentimos
                     pode ajudar. Encontre um colega disposto
-                    a oferecer uma escuta respeitosa.
+                    a oferecer uma escuta respeitosa,
+                    sem julgamentos.
                 </p>
 
-                <form action="/iniciar" method="POST">
+                <form action="{{ url_for('iniciar') }}" method="POST">
+
                     <input type="hidden" name="perfil" value="estudante">
 
                     <button type="submit" class="botao-perfil">
                         Buscar acolhimento →
                     </button>
+
                 </form>
 
             </article>
 
+
+            <!-- OPÇÃO 2: OUVINTE -->
 
             <article class="perfil-card perfil-card-destaque">
 
@@ -71,33 +79,82 @@
                 <p>
                     Sua escuta pode fazer diferença.
                     Esteja disponível para conversar
-                    com outro estudante com empatia e respeito.
+                    com outro estudante, oferecendo
+                    atenção, empatia e respeito.
                 </p>
 
-                <form action="/iniciar" method="POST">
+                <form action="{{ url_for('iniciar') }}" method="POST">
+
                     <input type="hidden" name="perfil" value="ouvinte">
 
                     <button type="submit" class="botao-perfil">
                         Oferecer acolhimento →
                     </button>
+
                 </form>
 
             </article>
 
         </section>
 
+
+        <!-- AVISO DE PRIVACIDADE -->
+
         <div class="perfil-privacidade">
+
             <span>✦</span>
-            Não solicitamos seu nome, e-mail ou matrícula.
-            Sua participação utiliza um identificador temporário.
+
+            <p>
+                Não solicitamos seu nome, e-mail ou matrícula.
+                Sua participação utiliza um identificador temporário.
+            </p>
+
+        </div>
+
+
+        <!-- AVISO DE SEGURANÇA -->
+
+        <div class="perfil-seguranca">
+
+            <p>
+                <strong>Um espaço de apoio entre estudantes.</strong>
+                O Entre Nós promove a escuta e o acolhimento,
+                mas não substitui acompanhamento psicológico
+                ou atendimento profissional.
+            </p>
+
         </div>
 
     </main>
 
+
     <footer class="rodape">
+
         <a href="/" class="logo">Entre <span>Nós.</span></a>
+
         <p>Um espaço para ser ouvido. 💛</p>
+
     </footer>
+
+
+    <script>
+
+        const formularios = document.querySelectorAll(".perfil-opcoes form");
+
+        formularios.forEach((formulario) => {
+
+            formulario.addEventListener("submit", () => {
+
+                const botao = formulario.querySelector("button");
+
+                botao.disabled = true;
+                botao.textContent = "Buscando conexão...";
+
+            });
+
+        });
+
+    </script>
 
 </body>
 </html>

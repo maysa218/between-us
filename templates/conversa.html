@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
@@ -13,9 +13,7 @@
 
 <body class="pagina-conversa">
 
-    <!-- ==================================
-         CABEÇALHO
-    =================================== -->
+    <!-- CABEÇALHO -->
 
     <header class="cabecalho-conversa">
 
@@ -35,12 +33,9 @@
     </header>
 
 
-    <!-- ==================================
-         CONTEÚDO PRINCIPAL
-    =================================== -->
+    <!-- CONTEÚDO PRINCIPAL -->
 
     <main class="layout-conversa">
-
 
         <!-- PAINEL LATERAL -->
 
@@ -49,16 +44,12 @@
             <div class="identidade-sessao">
 
                 <span class="etiqueta-sessao">
-                    SEU ESPAÇO SEGURO
+                    SEU ESPAÇO DE ACOLHIMENTO
                 </span>
 
-                <div class="icone-sessao">
-                    ✦
-                </div>
+                <div class="icone-sessao">✦</div>
 
-                <h2>
-                    Um encontro, duas histórias.
-                </h2>
+                <h2>Um encontro, duas histórias.</h2>
 
                 <p>
                     Aqui, cada pessoa tem espaço para falar,
@@ -67,21 +58,15 @@
 
             </div>
 
-
             <div class="divisor-conversa"></div>
 
-
-            <!-- SUGESTÕES PARA CONVERSAR -->
+            <!-- SUGESTÕES -->
 
             <section class="dicas-conversa">
 
-                <span class="titulo-pequeno">
-                    PARA COMEÇAR
-                </span>
+                <span class="titulo-pequeno">PARA COMEÇAR</span>
 
-                <h3>
-                    Não sabe o que dizer?
-                </h3>
+                <h3>Não sabe o que dizer?</h3>
 
                 <p>
                     Não existe uma maneira perfeita de começar.
@@ -102,23 +87,18 @@
 
             </section>
 
-
-            <!-- AVISO DE PRIVACIDADE -->
+            <!-- PRIVACIDADE -->
 
             <div class="privacidade-card">
 
                 <span>♧</span>
 
                 <div>
-
-                    <strong>
-                        Privacidade em primeiro lugar
-                    </strong>
+                    <strong>Privacidade em primeiro lugar</strong>
 
                     <p>
                         Esta conversa utiliza identificadores temporários.
                     </p>
-
                 </div>
 
             </div>
@@ -126,13 +106,9 @@
         </aside>
 
 
-
-        <!-- ==================================
-             ÁREA PRINCIPAL DO CHAT
-        =================================== -->
+        <!-- ÁREA DO CHAT -->
 
         <section class="area-chat">
-
 
             <!-- CABEÇALHO DO CHAT -->
 
@@ -140,20 +116,11 @@
 
                 <div class="participante">
 
-                    <div class="avatar-participante">
-                        ✦
-                    </div>
+                    <div class="avatar-participante">✦</div>
 
                     <div>
-
-                        <h3>
-                            Seu encontro de escuta
-                        </h3>
-
-                        <p>
-                            Conversa anônima
-                        </p>
-
+                        <h3>Seu encontro de escuta</h3>
+                        <p>Conversa anônima</p>
                     </div>
 
                 </div>
@@ -165,31 +132,21 @@
             </div>
 
 
-
-            <!-- ==================================
-                 ÁREA DE MENSAGENS
-            =================================== -->
+            <!-- MENSAGENS -->
 
             <div class="mensagens-chat">
-
-
-                <!-- PARTICIPANTE AGUARDANDO -->
 
                 {% if status_conversa == "aguardando" %}
 
                     <div class="boas-vindas estado-conversa">
 
-                        <div class="simbolo-boas-vindas">
-                            ✧
-                        </div>
+                        <div class="simbolo-boas-vindas">✧</div>
 
                         <span class="titulo-pequeno">
                             ENCONTRO DE ESCUTA
                         </span>
 
-                        <h2>
-                            Estamos preparando seu encontro.
-                        </h2>
+                        <h2>Estamos preparando seu encontro.</h2>
 
                         <p>
                             Você já está na fila de acolhimento.
@@ -198,11 +155,8 @@
                         </p>
 
                         <div class="indicador-espera">
-
                             <span></span>
-
                             Procurando uma conexão...
-
                         </div>
 
                         <button
@@ -221,41 +175,87 @@
                     </div>
 
 
-                <!-- PARTICIPANTE CONECTADO -->
-
                 {% elif status_conversa == "conectado" %}
 
-                    <div class="boas-vindas estado-conversa">
+                    <div class="mensagem-inicial">
 
-                        <div class="simbolo-boas-vindas">
-                            ✦
-                        </div>
+                        <div class="simbolo-boas-vindas">✦</div>
 
-                        <span class="titulo-pequeno">
-                            CONEXÃO CONFIRMADA
-                        </span>
-
-                        <h2>
-                            Seu encontro começou!
-                        </h2>
+                        <h2>Seu encontro começou!</h2>
 
                         <p>
-
                             {% if perfil == "estudante" %}
-
                                 Você encontrou alguém disponível para ouvir.
-
                             {% else %}
-
                                 Você encontrou um estudante que deseja conversar.
-
                             {% endif %}
-
                         </p>
 
-                        <span class="mensagem-apoio">
-                            Toda conversa começa com alguém disposto a ouvir.
-                        </span>
+                    </div>
+
+
+                    <!-- AVISO DE MODERAÇÃO -->
+
+                    {% if erro_mensagem %}
+
+                        <div class="aviso-moderacao" role="alert">
+                            {{ erro_mensagem }}
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- ORIENTAÇÃO DE APOIO -->
+
+                    {% if alerta_apoio %}
+
+                        <div class="aviso-apoio" role="alert">
+
+                            <strong>Você merece acolhimento.</strong>
+
+                            <p>
+                                {{ orientacao_apoio }}
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- HISTÓRICO DE MENSAGENS -->
+
+                    <div class="lista-mensagens" id="lista-mensagens">
+
+                        {% if mensagens %}
+
+                            {% for mensagem in mensagens %}
+
+                                {% if mensagem["remetente_id"] == identificador %}
+
+                                    <div class="mensagem-item mensagem-propria">
+                                        <span class="mensagem-autor">Você</span>
+                                        <p>{{ mensagem["conteudo"] }}</p>
+                                    </div>
+
+                                {% else %}
+
+                                    <div class="mensagem-item mensagem-outro">
+                                        <span class="mensagem-autor">Participante</span>
+                                        <p>{{ mensagem["conteudo"] }}</p>
+                                    </div>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <p class="chat-vazio">
+                                Esta conversa está começando.
+                                Envie uma mensagem quando se sentir confortável.
+                            </p>
+
+                        {% endif %}
 
                     </div>
 
@@ -264,10 +264,7 @@
             </div>
 
 
-
-            <!-- ==================================
-                 RODAPÉ DO CHAT
-            =================================== -->
+            <!-- RODAPÉ DO CHAT -->
 
             <div class="chat-rodape">
 
@@ -276,19 +273,44 @@
                     em dividir.
                 </p>
 
-                <div class="campo-mensagem">
+                {% if status_conversa == "conectado" %}
 
-                    <input
-                        type="text"
-                        placeholder="Escreva sua mensagem..."
-                        disabled
-                    >
+                    <form
+                        action="{{ url_for('enviar') }}"
+                        method="POST"
+                        class="campo-mensagem">
 
-                    <button type="button" disabled>
-                        Enviar
-                    </button>
+                        <input
+                            type="text"
+                            name="mensagem"
+                            id="campo-mensagem"
+                            placeholder="Escreva sua mensagem..."
+                            maxlength="1000"
+                            autocomplete="off"
+                            required>
 
-                </div>
+                        <button type="submit">
+                            Enviar →
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <div class="campo-mensagem">
+
+                        <input
+                            type="text"
+                            placeholder="Aguardando conexão..."
+                            disabled>
+
+                        <button type="button" disabled>
+                            Enviar
+                        </button>
+
+                    </div>
+
+                {% endif %}
 
                 <span class="aviso-chat">
                     Lembre-se: não compartilhe informações pessoais.
@@ -296,12 +318,42 @@
 
             </div>
 
-
         </section>
 
     </main>
 
 
-</body>
+    <!-- ATUALIZAÇÃO AUTOMÁTICA -->
 
+    {% if status_conversa == "aguardando" %}
+
+        <script>
+            // Verifica se o participante encontrou alguém.
+            setInterval(function () {
+                window.location.reload();
+            }, 3000);
+        </script>
+
+    {% elif status_conversa == "conectado" %}
+
+        <script>
+            // Atualiza as mensagens sem interromper a digitação.
+            setInterval(function () {
+
+                const campo = document.getElementById("campo-mensagem");
+
+                if (
+                    campo &&
+                    document.activeElement !== campo &&
+                    campo.value.trim() === ""
+                ) {
+                    window.location.reload();
+                }
+
+            }, 5000);
+        </script>
+
+    {% endif %}
+
+</body>
 </html>
