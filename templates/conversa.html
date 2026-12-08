@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -26,9 +25,10 @@
             Espaço de escuta ativo
         </div>
 
-        <a href="/" class="voltar-inicio">
-            Sair da conversa
-        </a>
+              <form action="{{ url_for('encerrar') }}" method="POST"
+              onsubmit="return confirm('Encerrar e apagar a conversa para as duas pessoas?');">
+            <button type="submit" class="voltar-inicio">Encerrar conversa</button>
+        </form>
 
     </header>
 
@@ -326,34 +326,9 @@
     <!-- ATUALIZAÇÃO AUTOMÁTICA -->
 
     {% if status_conversa == "aguardando" %}
-
-        <script>
-            // Verifica se o participante encontrou alguém.
-            setInterval(function () {
-                window.location.reload();
-            }, 3000);
-        </script>
-
-    {% elif status_conversa == "conectado" %}
-
-        <script>
-            // Atualiza as mensagens sem interromper a digitação.
-            setInterval(function () {
-
-                const campo = document.getElementById("campo-mensagem");
-
-                if (
-                    campo &&
-                    document.activeElement !== campo &&
-                    campo.value.trim() === ""
-                ) {
-                    window.location.reload();
-                }
-
-            }, 5000);
-        </script>
-
-    {% endif %}
-
+    <script>setTimeout(() => window.location.reload(), 3000);</script>
+{% elif status_conversa == "conectado" %}
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% endif %}
 </body>
 </html>
