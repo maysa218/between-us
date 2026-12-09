@@ -1,0 +1,341 @@
+/* ==========================================================
+   Between Us: ajustes visuais da sala de conversa
+   Carregado DEPOIS do style.css (veja o conversa.html).
+   Tudo fica sob .pagina-conversa para não afetar outras páginas.
+   ========================================================== */
+
+.pagina-conversa {
+    --bw-texto: #66583f;
+    --bw-ouro: #d9b45d;
+    --bw-ouro-hover: #cfa443;
+    --bw-ouro-escuro: #a78337;
+    --bw-ouro-suave: #f3d590;
+    --bw-ouro-claro: #feeebc;
+    --bw-balao: #e8dfd1;
+    --bw-borda: #f2ebdd;
+    --bw-alerta: #9a4f38;
+}
+
+
+/* ==========================================================
+   1. PAPEL DE QUEM ESTÁ NA TELA (cabeçalho)
+   ========================================================== */
+
+.pagina-conversa .sessao-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.pagina-conversa .sessao-status.papel-desabafar {
+    background: #fdf0cf;
+    border-color: #f1dba0;
+    color: #8a6a1f;
+}
+
+.pagina-conversa .sessao-status.papel-acolher {
+    background: #f8e6dd;
+    border-color: #efcfc2;
+    color: #9a5a45;
+}
+
+/* Bolinha âmbar enquanto ainda não há conexão */
+.pagina-conversa .status-indicador.em-espera {
+    background: #e0a53a;
+    box-shadow: 0 0 0 4px rgba(224, 165, 58, 0.25);
+}
+
+
+/* ==========================================================
+   2. ESTADO DA SESSÃO (selo no topo do chat)
+   ========================================================== */
+
+.pagina-conversa .conversa-privada.em-espera {
+    background: #fdf0cf;
+    color: #8a6a1f;
+}
+
+
+/* ==========================================================
+   3. ÁREA DE MENSAGENS (só quando a conversa está conectada)
+   Aviso de início no topo, mensagens abaixo.
+   ========================================================== */
+
+.pagina-conversa .mensagens-chat.com-conversa {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 0;
+    padding: 20px 28px 16px;
+    overflow: hidden;
+}
+
+/* Aviso "Seu encontro começou!" */
+.pagina-conversa .banner-encontro {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 12px 18px;
+    border: 1px solid var(--bw-borda);
+    border-radius: 16px;
+    background: var(--bw-ouro-claro);
+    text-align: left;
+}
+
+.pagina-conversa .banner-simbolo {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--bw-ouro-escuro);
+    font-size: 18px;
+}
+
+.pagina-conversa .banner-texto h2 {
+    margin: 0;
+    color: var(--bw-texto);
+    font-size: 1rem;
+    line-height: 1.3;
+}
+
+.pagina-conversa .banner-texto p {
+    margin: 2px 0 0;
+    color: var(--bw-texto);
+    font-size: 0.875rem;
+    opacity: 0.85;
+}
+
+/* Os avisos de moderação e de apoio ficam sempre visíveis */
+.pagina-conversa .mensagens-chat.com-conversa .aviso-moderacao,
+.pagina-conversa .mensagens-chat.com-conversa .aviso-apoio {
+    flex: none;
+}
+
+
+/* ==========================================================
+   4. LISTA E BALÕES DE MENSAGEM
+   Quem envia fica à direita, quem recebe fica à esquerda.
+   ========================================================== */
+
+.pagina-conversa .lista-mensagens {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    padding: 4px 4px 4px 0;
+    overflow-y: auto;
+}
+
+.pagina-conversa .balao {
+    max-width: min(72%, 480px);
+    padding: 10px 14px 12px;
+    border-radius: 18px;
+    color: var(--bw-texto);
+    overflow-wrap: anywhere;
+}
+
+.pagina-conversa .balao p {
+    margin: 0;
+    line-height: 1.45;
+}
+
+.pagina-conversa .balao-autor {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    opacity: 0.8;
+}
+
+/* Minhas mensagens: direita, dourado */
+.pagina-conversa .balao-proprio {
+    align-self: flex-end;
+    border-bottom-right-radius: 6px;
+    background: var(--bw-ouro-suave);
+    text-align: left;
+}
+
+/* Mensagens da outra pessoa: esquerda, bege */
+.pagina-conversa .balao-outro {
+    align-self: flex-start;
+    border-bottom-left-radius: 6px;
+    background: var(--bw-balao);
+}
+
+.pagina-conversa .lista-mensagens .chat-vazio {
+    max-width: 320px;
+    margin: auto;
+    color: var(--bw-texto);
+    text-align: center;
+    opacity: 0.75;
+}
+
+
+/* ==========================================================
+   5. SUGESTÕES CLICÁVEIS
+   ========================================================== */
+
+.pagina-conversa .sugestao-frase {
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease,
+                background-color 0.15s ease;
+}
+
+.pagina-conversa .sugestao-frase:hover {
+    background-color: #fff;
+    box-shadow: 0 4px 10px rgba(167, 131, 55, 0.18);
+    transform: translateY(-1px);
+}
+
+.pagina-conversa .sugestao-frase:focus-visible {
+    outline: 2px solid var(--bw-ouro-escuro);
+    outline-offset: 2px;
+}
+
+
+/* ==========================================================
+   6. BOTÃO ENVIAR
+   Apagado sem texto, cheio e vivo quando há mensagem.
+   ========================================================== */
+
+.pagina-conversa .campo-mensagem button {
+    transition: background-color 0.15s ease, box-shadow 0.15s ease,
+                opacity 0.15s ease;
+}
+
+.pagina-conversa .campo-mensagem button:disabled {
+    background: var(--bw-ouro-suave);
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.pagina-conversa .campo-mensagem button:not(:disabled) {
+    background: var(--bw-ouro);
+    box-shadow: 0 3px 10px rgba(167, 131, 55, 0.3);
+    color: #3f3320;
+    cursor: pointer;
+    font-weight: 700;
+    opacity: 1;
+}
+
+.pagina-conversa .campo-mensagem button:not(:disabled):hover {
+    background: var(--bw-ouro-hover);
+}
+
+.pagina-conversa .campo-mensagem button:not(:disabled):focus-visible {
+    outline: 3px solid rgba(167, 131, 55, 0.45);
+    outline-offset: 2px;
+}
+
+
+/* ==========================================================
+   7. BOTÕES "VERIFICAR CONEXÃO" E "ENCERRAR CONVERSA"
+   ========================================================== */
+
+/* Verificar conexão: botão principal da tela de espera */
+.pagina-conversa .botao-atualizar {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 11px 24px;
+    border: 1.5px solid var(--bw-ouro);
+    border-radius: 999px;
+    background: var(--bw-ouro);
+    box-shadow: 0 4px 12px rgba(167, 131, 55, 0.25);
+    color: #3f3320;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background-color 0.15s ease, transform 0.15s ease,
+                box-shadow 0.15s ease;
+}
+
+.pagina-conversa .botao-atualizar::before {
+    content: "↻";
+    font-size: 1.1em;
+}
+
+.pagina-conversa .botao-atualizar:hover {
+    background: var(--bw-ouro-hover);
+    border-color: var(--bw-ouro-hover);
+    transform: translateY(-1px);
+}
+
+.pagina-conversa .botao-atualizar:active {
+    box-shadow: none;
+    transform: translateY(0);
+}
+
+.pagina-conversa .botao-atualizar:focus-visible {
+    outline: 3px solid rgba(167, 131, 55, 0.45);
+    outline-offset: 3px;
+}
+
+/* Encerrar conversa: contorno discreto, avisa ao passar o mouse */
+.pagina-conversa .cabecalho-conversa .voltar-inicio {
+    appearance: none;
+    padding: 9px 20px;
+    border: 1.5px solid #c9826b;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--bw-alerta);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: background-color 0.15s ease, color 0.15s ease,
+                border-color 0.15s ease;
+}
+
+.pagina-conversa .cabecalho-conversa .voltar-inicio:hover {
+    border-color: var(--bw-alerta);
+    background: var(--bw-alerta);
+    color: #fff;
+}
+
+.pagina-conversa .cabecalho-conversa .voltar-inicio:focus-visible {
+    outline: 3px solid rgba(154, 79, 56, 0.35);
+    outline-offset: 3px;
+}
+
+
+/* ==========================================================
+   8. TELAS PEQUENAS E MOVIMENTO REDUZIDO
+   ========================================================== */
+
+@media (max-width: 640px) {
+    .pagina-conversa .mensagens-chat.com-conversa {
+        padding: 14px 14px 10px;
+    }
+
+    .pagina-conversa .balao {
+        max-width: 88%;
+    }
+
+    .pagina-conversa .banner-encontro {
+        justify-content: flex-start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pagina-conversa * {
+        transition: none !important;
+    }
+}

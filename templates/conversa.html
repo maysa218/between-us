@@ -5,9 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Encontro de Escuta | Entre Nós</title>
+    <title>Encontro de Escuta | Between Us</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Ajustes visuais da sala de conversa (carregado depois do style.css) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/conversa.css') }}">
 </head>
 
 <body class="pagina-conversa">
@@ -17,15 +19,28 @@
     <header class="cabecalho-conversa">
 
         <a href="/" class="logo-conversa">
-            Entre <span>Nós.</span>
+            Between <span>Us.</span>
         </a>
 
-        <div class="sessao-status">
-            <span class="status-indicador"></span>
-            Espaço de escuta ativo
+        <!-- PAPEL DE QUEM ESTÁ NESTA TELA -->
+
+        {% if perfil == "estudante" %}
+            {% set papel_classe = "papel-desabafar" %}
+            {% set papel_texto = "Chat: quero desabafar" %}
+        {% elif perfil == "ouvinte" %}
+            {% set papel_classe = "papel-acolher" %}
+            {% set papel_texto = "Chat: quero acolher" %}
+        {% else %}
+            {% set papel_classe = "" %}
+            {% set papel_texto = "Espaço de escuta" %}
+        {% endif %}
+
+        <div class="sessao-status {{ papel_classe }}">
+            <span class="status-indicador {% if status_conversa != 'conectado' %}em-espera{% endif %}"></span>
+            {{ papel_texto }}
         </div>
 
-              <form action="{{ url_for('encerrar') }}" method="POST"
+        <form action="{{ url_for('encerrar') }}" method="POST"
               onsubmit="return confirm('Encerrar e apagar a conversa para as duas pessoas?');">
             <button type="submit" class="voltar-inicio">Encerrar conversa</button>
         </form>
@@ -60,30 +75,52 @@
 
             <div class="divisor-conversa"></div>
 
-            <!-- SUGESTÕES -->
+            <!-- SUGESTÕES (mudam conforme o papel) -->
 
             <section class="dicas-conversa">
 
                 <span class="titulo-pequeno">PARA COMEÇAR</span>
 
-                <h3>Não sabe o que dizer?</h3>
+                {% if perfil == "estudante" %}
 
-                <p>
-                    Não existe uma maneira perfeita de começar.
-                    Escolha uma inspiração:
-                </p>
+                    {% set sugestoes = [
+                        "Não tive um dia bom",
+                        "Estou me sentindo triste",
+                        "Preciso de alguém para conversar"
+                    ] %}
 
-                <div class="sugestao-frase">
-                    "Como foi seu dia hoje?"
-                </div>
+                    <h3>Não sabe como começar?</h3>
 
-                <div class="sugestao-frase">
-                    "O que você gostaria de compartilhar?"
-                </div>
+                    <p>
+                        Não existe uma maneira perfeita de desabafar.
+                        Escolha uma inspiração:
+                    </p>
 
-                <div class="sugestao-frase">
-                    "Pode falar, estou aqui para ouvir."
-                </div>
+                {% else %}
+
+                    {% set sugestoes = [
+                        "Como foi seu dia hoje?",
+                        "O que você gostaria de compartilhar?",
+                        "Pode falar, estou aqui para ouvir."
+                    ] %}
+
+                    <h3>Não sabe o que dizer?</h3>
+
+                    <p>
+                        Não existe uma maneira perfeita de acolher.
+                        Escolha uma inspiração:
+                    </p>
+
+                {% endif %}
+
+                {% for frase in sugestoes %}
+                    <div class="sugestao-frase"
+                         role="button"
+                         tabindex="0"
+                         data-frase="{{ frase }}">
+                        "{{ frase }}"
+                    </div>
+                {% endfor %}
 
             </section>
 
@@ -125,16 +162,22 @@
 
                 </div>
 
-                <span class="conversa-privada">
-                    ● Sessão ativa
-                </span>
+                {% if status_conversa == "conectado" %}
+                    <span class="conversa-privada">
+                        ● Sessão ativa
+                    </span>
+                {% else %}
+                    <span class="conversa-privada em-espera">
+                        ● Aguardando conexão
+                    </span>
+                {% endif %}
 
             </div>
 
 
             <!-- MENSAGENS -->
 
-            <div class="mensagens-chat">
+            <div class="mensagens-chat {% if status_conversa == 'conectado' %}com-conversa{% endif %}">
 
                 {% if status_conversa == "aguardando" %}
 
@@ -177,19 +220,23 @@
 
                 {% elif status_conversa == "conectado" %}
 
-                    <div class="mensagem-inicial">
+                    <!-- AVISO DE INÍCIO (fica no topo da conversa) -->
 
-                        <div class="simbolo-boas-vindas">✦</div>
+                    <div class="banner-encontro">
 
-                        <h2>Seu encontro começou!</h2>
+                        <div class="banner-simbolo">✦</div>
 
-                        <p>
-                            {% if perfil == "estudante" %}
-                                Você encontrou alguém disponível para ouvir.
-                            {% else %}
-                                Você encontrou um estudante que deseja conversar.
-                            {% endif %}
-                        </p>
+                        <div class="banner-texto">
+                            <h2>Seu encontro começou!</h2>
+
+                            <p>
+                                {% if perfil == "estudante" %}
+                                    Você encontrou alguém disponível para ouvir.
+                                {% else %}
+                                    Você encontrou um estudante que deseja conversar.
+                                {% endif %}
+                            </p>
+                        </div>
 
                     </div>
 
@@ -224,7 +271,9 @@
 
                     <!-- HISTÓRICO DE MENSAGENS -->
 
-                    <div class="lista-mensagens" id="lista-mensagens">
+                    <div class="lista-mensagens"
+                         id="lista-mensagens"
+                         data-papel-outro="{{ 'Ouvinte' if perfil == 'estudante' else 'Estudante' }}">
 
                         {% if mensagens %}
 
@@ -232,15 +281,17 @@
 
                                 {% if mensagem["remetente_id"] == identificador %}
 
-                                    <div class="mensagem-item mensagem-propria">
-                                        <span class="mensagem-autor">Você</span>
+                                    <div class="balao balao-proprio">
+                                        <span class="balao-autor">Você</span>
                                         <p>{{ mensagem["conteudo"] }}</p>
                                     </div>
 
                                 {% else %}
 
-                                    <div class="mensagem-item mensagem-outro">
-                                        <span class="mensagem-autor">Participante</span>
+                                    <div class="balao balao-outro">
+                                        <span class="balao-autor">
+                                            {{ 'Ouvinte' if perfil == 'estudante' else 'Estudante' }}
+                                        </span>
                                         <p>{{ mensagem["conteudo"] }}</p>
                                     </div>
 
@@ -289,7 +340,7 @@
                             autocomplete="off"
                             required>
 
-                        <button type="submit">
+                        <button type="submit" id="botao-enviar">
                             Enviar →
                         </button>
 
@@ -327,8 +378,10 @@
 
     {% if status_conversa == "aguardando" %}
     <script>setTimeout(() => window.location.reload(), 3000);</script>
-{% elif status_conversa == "conectado" %}
+    {% elif status_conversa == "conectado" %}
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
-{% endif %}
+    {% endif %}
+
 </body>
+
 </html>
